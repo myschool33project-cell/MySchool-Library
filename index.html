@@ -69,13 +69,14 @@ nav{order:3;width:100%;justify-content:space-between;padding-bottom:8px;font-siz
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 // 1) PASTE YOUR FIREBASE CONFIG HERE
 const firebaseConfig = {
   apiKey: "AIzaSyCmE1xYKl50FM5ega64oQRowtUboz7tp70",
   authDomain: "myschool-library.firebaseapp.com",
   projectId: "myschool-library",
+  databaseURL: "https://myschool-library-default-rtdb.firebaseio.com", // check this in Realtime Database > Data
   storageBucket: "myschool-library.firebasestorage.app",
   messagingSenderId: "913511777470",
   appId: "1:913511777470:web:e09ded1d773c2557ba4aef"
@@ -127,8 +128,10 @@ function render() {
 <p>${b.available ? "✅ Available in the library" : "Not on the shelf right now"}</p><div class="actions">
 ${safe(b.readUrl) ? `<a class="btn" href="${safe(b.readUrl)}" target="_blank" rel="noopener">Read online</a>` : ""}
 ${b.available ? `<a class="btn alt" href="mailto:${ADMIN}?subject=${encodeURIComponent("Borrow: " + b.title)}">Borrow from library</a>` : ""}
+${b.fileName ? `<button class="btn" id="open">${/\.pdf$/i.test(b.fileName) ? "Open PDF" : "Download book"}</button>` : ""}
 <button class="btn alt" id="save">${saved().includes(b.id) ? "Remove from reading list" : "Save to reading list"}</button></div></div></div></section>
 ${b.about ? page("About this book", `<p style="white-space:pre-line">${esc(b.about)}</p>`) : ""}${more.length ? page("You may also enjoy", grid(more)) : ""}`;
+    if (b.fileName) $("#open").onclick = () => openFile(b);
     $("#save").onclick = () => {
       const s = saved();
       try { localStorage.setItem("saved", JSON.stringify(s.includes(b.id) ? s.filter(i => i !== b.id) : [...s, b.id])) } catch {}
@@ -142,6 +145,17 @@ ${b.about ? page("About this book", `<p style="white-space:pre-line">${esc(b.abo
 ${page("Browse by genre", pills())}`;
     $("#find").onsubmit = e => { e.preventDefault(); query = $("#hq").value; location.hash = "explore" };
   }
+}
+
+async function openFile(b) {
+  const pdf = /\.pdf$/i.test(b.fileName), tab = pdf ? window.open("") : null;
+  try {
+    const data = (await db.ref("files/" + b.id).once("value")).val();
+    const bytes = Uint8Array.from(atob(data.split(",")[1]), c => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: pdf ? "application/pdf" : "application/octet-stream" }));
+    if (tab) tab.location = url;
+    else Object.assign(document.createElement("a"), { href: url, download: b.fileName }).click();
+  } catch { tab?.close(); alert("The file couldn’t be opened. Please try again.") }
 }
 
 /* ---------- Admin (open with yoursite.com/#admin) ---------- */
@@ -160,6 +174,7 @@ function renderAdmin() {
 ${field("language","Language")}${field("year","Publication year")}${field("time","Reading time, e.g. 4 hours")}
 <textarea name="about" rows="4" aria-label="Description" placeholder="Description"></textarea>
 ${field("readUrl","Read online link (https://…)",'type="url"')}
+<label>Book file (PDF or EPUB, up to 7 MB) <input type="file" id="doc" accept=".pdf,.epub"></label>
 <label>Cover image <input type="file" id="img" accept="image/*"></label>
 <label><input type="checkbox" name="featured"> Featured this week</label>
 <label><input type="checkbox" name="available" checked> Available in the library</label>
@@ -185,11 +200,23 @@ ${field("readUrl","Read online link (https://…)",'type="url"')}
     e.preventDefault();
     const d = Object.fromEntries(new FormData(f));
     d.featured = f.featured.checked; d.available = f.available.checked; d.cover = coverData;
-    $("#go").disabled = true;
+    const file = $("#doc").files[0];
+    if (file && file.size > 7 * 1024 * 1024) return alert("This file is over 7 MB. Compress it, or paste a link in the Read online field instead.");
+    const go = $("#go"), label = go.textContent;
+    go.disabled = true; go.textContent = "Saving…";
     try {
-      await (editing ? db.collection("books").doc(editing).set(d) : db.collection("books").add(d));
+      const id = editing || db.ref("books").push().key;
+      d.fileName = file ? file.name : books.find(x => x.id === id)?.fileName || "";
+      const changes = { ["books/" + id]: d };
+      if (file) changes["files/" + id] = await new Promise((ok, no) => {
+        const fr = new FileReader();
+        fr.onload = () => ok(fr.result); fr.onerror = () => no(fr.error);
+        fr.readAsDataURL(file);
+      });
+      const timeout = new Promise((_, no) => setTimeout(() => no(new Error("No answer from the database. Check your internet and the databaseURL line in index.html.")), 90000));
+      await Promise.race([db.ref().update(changes), timeout]);
       alert("Book saved"); renderAdmin();
-    } catch (err) { alert("Could not save: " + err.message); $("#go").disabled = false }
+    } catch (err) { alert("Could not save: " + err.message); go.disabled = false; go.textContent = label }
   };
   adminList();
 }
@@ -198,7 +225,7 @@ function adminList() {
   el.innerHTML = books.map(b => `<div class="item"><span>${esc(b.title)}</span><button class="btn alt" data-edit="${b.id}">Edit</button><button class="btn alt" data-del="${b.id}">Delete</button></div>`).join("") || "<p>No books yet. Add your first one above.</p>";
   el.onclick = e => {
     const { edit, del } = e.target.dataset, f = $("#f");
-    if (del && confirm("Delete this book?")) db.collection("books").doc(del).delete().catch(x => alert(x.message));
+    if (del && confirm("Delete this book?")) db.ref().update({ ["books/" + del]: null, ["files/" + del]: null }).catch(x => alert(x.message));
     const b = books.find(x => x.id === edit);
     if (!b) return;
     editing = b.id; coverData = b.cover || "";
@@ -212,17 +239,17 @@ const onAdmin = () => location.hash === "#admin";
 window.onhashchange = () => { render(); scrollTo(0, 0) };
 if (ready) {
   firebase.initializeApp(firebaseConfig);
-  auth = firebase.auth(); db = firebase.firestore();
+  auth = firebase.auth(); db = firebase.database();
   auth.onAuthStateChanged(u => {
     if (u && u.email !== ADMIN) { alert("This account is not allowed."); auth.signOut(); return }
     user = u; if (onAdmin()) render();
   });
-  db.collection("books").onSnapshot(s => {
-    books = s.docs.map(d => ({ ...d.data(), id: d.id }));
+  db.ref("books").on("value", s => {
+    books = Object.entries(s.val() || {}).map(([id, d]) => ({ ...d, id }));
     loadError = "";
     if (onAdmin()) adminList();
     else if (document.activeElement.tagName !== "INPUT") render();
-  }, () => { loadError = "Books couldn’t load. Please check the Firestore rules."; if (!onAdmin()) render() });
+  }, () => { loadError = "Books couldn’t load. Please check the database rules."; if (!onAdmin()) render() });
 }
 render();
 </script>
