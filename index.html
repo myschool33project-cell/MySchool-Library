@@ -103,6 +103,10 @@ nav a:hover::after,nav a.on::after{transform:scaleX(1)}
 #langs[open] div{animation:pop .22s ease}
 #langs button{border-radius:8px;transition:background .2s}#langs button:hover{background:var(--soft)}
 #langs .flag{transition:transform .2s}#langs button:hover .flag{transform:scale(1.15)}
+/* Typing headline: the hidden full sentence keeps the height steady */
+.type{display:grid}.type>span{grid-area:1/1}.type .ghost{visibility:hidden}
+.type .live::after{content:"";display:inline-block;width:.06em;height:.9em;margin-left:.06em;vertical-align:-.08em;background:currentColor;animation:blink .9s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
@@ -237,6 +241,27 @@ function render() {
   app.style.setProperty("--e", -el + "ms");
   decorate();
 }
+/* ---------- Typing headline: type, pause, delete, repeat ---------- */
+const HEADLINE = "A world of stories, waiting for you.";
+const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+let typed = 0, deleting = false, typedLang = lang;
+const typedText = () => Array.from(tr(HEADLINE)).slice(0, still ? Infinity : typed).join("");
+const typedTitle = () => `<h1 class="type" aria-label="${esc(tr(HEADLINE))}"><span class="ghost" aria-hidden="true">${esc(tr(HEADLINE))}</span><span class="live" id="typed" aria-hidden="true">${esc(typedText())}</span></h1>`;
+function typeLoop() {
+  if (typedLang !== lang) { typedLang = lang; typed = 0; deleting = false } // new language starts over
+  const el = document.querySelector("#typed");
+  let wait = 200;
+  if (el) {
+    const length = Array.from(tr(HEADLINE)).length;
+    typed += deleting ? -1 : 1;
+    wait = deleting ? 40 : 90;                                  // ms per letter
+    if (typed >= length) { typed = length; deleting = true; wait = 2000 }   // pause when full
+    else if (typed <= 0) { typed = 0; deleting = false; wait = 500 }        // pause when empty
+    el.textContent = typedText();
+  }
+  setTimeout(typeLoop, wait);
+}
+
 function draw() {
   const [view, arg] = location.hash.slice(1).split("/");
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.hash === "#" + (view || "home")));
@@ -272,7 +297,7 @@ ${b.about ? page(T("About this book"), `<p style="white-space:pre-line">${esc(b.
       render();
     };
   } else {
-    app.innerHTML = `<div class="hero"><div class="wrap"><h1>${T("A world of stories, waiting for you.")}</h1><p>${T("Discover, read and be inspired by our library’s collection.")}</p>
+    app.innerHTML = `<div class="hero"><div class="wrap">${typedTitle()}<p>${T("Discover, read and be inspired by our library’s collection.")}</p>
 <form class="search" id="find"><input id="hq" data-p="Search by title, author, or topic"><button class="btn">${T("Explore library")} →</button></form></div>
 <div class="shelf">${[120,150,100,135,160,110].map((h, i) => `<i style="height:${h}px;--d:${450 + i * 90}ms"></i>`).join("")}</div></div>
 <section class="wrap"><div class="row"><h2>${T("Featured this week")}</h2><a href="#explore">${T("View all")} →</a></div>${grid(books.filter(b => b.featured), "New picks are coming soon.")}</section>
@@ -394,6 +419,7 @@ if (ready) {
   }, () => { loadError = "Books couldn’t load. Please check the database rules."; if (!onAdmin()) render() });
 }
 render();
+if (!still) typeLoop();
 </script>
 </body>
 </html>
