@@ -56,16 +56,29 @@ nav{order:3;width:100%;justify-content:space-between;padding-bottom:8px;font-siz
 .detail{grid-template-columns:1fr;gap:22px}.detail>.cover,.detail>img{max-width:230px;margin:auto}
 .pills{flex-wrap:nowrap;overflow-x:auto}.pill{white-space:nowrap}
 .actions .btn{width:100%;text-align:center}}
+#langs{position:relative}summary{list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:30px;padding:8px 14px;background:var(--card);white-space:nowrap}
+summary::-webkit-details-marker{display:none}
+#langs div{position:absolute;right:0;top:48px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;min-width:170px;box-shadow:0 8px 24px #0002}
+#langs button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;color:var(--ink);font:inherit;padding:10px;cursor:pointer}
+.flag{display:inline-block;width:24px;height:16px;border-radius:3px;vertical-align:-2px;box-shadow:0 0 0 1px #0002}
+.uz{background:linear-gradient(#0099b5 31%,#ce1126 31% 35%,#fff 35% 65%,#ce1126 65% 69%,#1eb53a 69%)}
+.ru{background:linear-gradient(#fff 33%,#0039a6 33% 66%,#d52b1e 66%)}
+.en{background:linear-gradient(#0000 38%,#c8102e 38% 62%,#0000 62%),linear-gradient(90deg,#0000 40%,#c8102e 40% 60%,#0000 60%),linear-gradient(#0000 30%,#fff 30% 70%,#0000 70%),linear-gradient(90deg,#012169 33%,#fff 33% 67%,#012169 67%)}
+.kk{background:radial-gradient(circle,#fec50c 0 4px,#00afca 5px)}
+nav{overflow-x:auto;white-space:nowrap}
+@media(max-width:720px){nav{gap:18px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-<a class="logo" href="#home">📖 The<br>Reading Room</a>
-<nav><a href="#home">Home</a><a href="#explore">Explore books</a><a href="#collections">Collections</a><a href="#about">About</a></nav>
-<a class="btn" href="#mine">My reading</a>
+<a class="logo" href="#home">📖 <span data-t="The Reading Room"></span></a>
+<nav><a href="#home" data-t="Home"></a><a href="#explore" data-t="Explore books"></a><a href="#collections" data-t="Collections"></a><a href="#about" data-t="About"></a></nav>
+<a class="btn" href="#mine" data-t="My reading"></a>
+<details id="langs"><summary id="langBtn"></summary><div>
+<button data-l="uz"><i class="flag uz"></i>O‘zbekcha</button><button data-l="ru"><i class="flag ru"></i>Русский</button><button data-l="en"><i class="flag en"></i>English</button><button data-l="kk"><i class="flag kk"></i>Қазақша</button></div></details>
 </div></header>
 <main id="app"></main>
-<footer>Read. Learn. Grow.</footer>
+<footer data-t="Read. Learn. Grow."></footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -81,6 +94,19 @@ const firebaseConfig = {
   messagingSenderId: "913511777470",
   appId: "1:913511777470:web:e09ded1d773c2557ba4aef"
 };
+const DICT = {"The Reading Room": ["Mutolaa xonasi", "Читальный зал", "Оқу залы"], "Home": ["Bosh sahifa", "Главная", "Басты бет"], "Explore books": ["Kitoblarni ko‘rish", "Обзор книг", "Кітаптарды шолу"], "Collections": ["To‘plamlar", "Коллекции", "Жинақтар"], "About": ["Biz haqimizda", "О нас", "Біз туралы"], "My reading": ["Mening kitoblarim", "Мои книги", "Менің кітаптарым"], "Read. Learn. Grow.": ["O‘qing. O‘rganing. Rivojlaning.", "Читайте. Учитесь. Растите.", "Оқыңыз. Үйреніңіз. Дамыңыз."], "A world of stories, waiting for you.": ["Hikoyalar olami sizni kutmoqda.", "Целый мир историй ждёт вас.", "Хикаялар әлемі сізді күтіп тұр."], "Discover, read and be inspired by our library’s collection.": ["Kutubxonamiz to‘plamidagi kitoblarni kashf eting, o‘qing va ilhom oling.", "Открывайте, читайте и вдохновляйтесь книгами нашей библиотеки.", "Кітапханамыздың қорындағы кітаптарды ашып, оқып, шабыт алыңыз."], "Search by title, author, or topic": ["Nomi, muallifi yoki mavzusi bo‘yicha qidiring", "Поиск по названию, автору или теме", "Атауы, авторы немесе тақырыбы бойынша іздеу"], "Explore library": ["Kutubxonaga o‘tish", "Открыть библиотеку", "Кітапханаға өту"], "Featured this week": ["Hafta tanlovi", "Выбор недели", "Апта таңдауы"], "View all": ["Barchasini ko‘rish", "Смотреть все", "Барлығын көру"], "Browse by genre": ["Janrlar bo‘yicha", "По жанрам", "Жанрлар бойынша"], "Read now": ["Hozir o‘qish", "Читать сейчас", "Қазір оқу"], "View details": ["Batafsil", "Подробнее", "Толығырақ"], "New picks are coming soon.": ["Yangi tanlovlar tez orada qo‘shiladi.", "Новые подборки скоро появятся.", "Жаңа таңдаулар жақында қосылады."], "No books found yet.": ["Hozircha kitob topilmadi.", "Книги пока не найдены.", "Әзірге кітап табылмады."], "Collections appear once books are added.": ["Kitoblar qo‘shilgach, to‘plamlar shu yerda ko‘rinadi.", "Коллекции появятся после добавления книг.", "Кітаптар қосылғаннан кейін жинақтар пайда болады."], "The Reading Room is our library’s online shelf. Discover books, read them online and keep your own reading list.": ["Mutolaa xonasi — kutubxonamizning onlayn javoni. Kitoblarni kashf eting, onlayn o‘qing va o‘z o‘qish ro‘yxatingizni tuzing.", "«Читальный зал» — это онлайн-полка нашей библиотеки. Открывайте книги, читайте их онлайн и составляйте свой список чтения.", "«Оқу залы» — кітапханамыздың онлайн сөресі. Кітаптарды ашып, онлайн оқыңыз және өз оқу тізіміңізді жасаңыз."], "Save a book and it will appear here.": ["Kitobni saqlang, u shu yerda ko‘rinadi.", "Сохраните книгу, и она появится здесь.", "Кітапты сақтаңыз, сонда ол осында пайда болады."], "This book isn’t available.": ["Bu kitob mavjud emas.", "Эта книга недоступна.", "Бұл кітап қолжетімді емес."], "Book": ["Kitob", "Книга", "Кітап"], "Author": ["Muallif", "Автор", "Авторы"], "Language": ["Til", "Язык", "Тілі"], "Publication year": ["Nashr yili", "Год издания", "Басылған жылы"], "Reading time": ["O‘qish vaqti", "Время чтения", "Оқу уақыты"], "Available in the library": ["Kutubxonada mavjud", "Есть в библиотеке", "Кітапханада бар"], "Not on the shelf right now": ["Hozircha javonda yo‘q", "Сейчас нет на полке", "Қазір сөреде жоқ"], "Read online": ["Onlayn o‘qish", "Читать онлайн", "Онлайн оқу"], "Borrow from library": ["Kutubxonadan olish", "Взять в библиотеке", "Кітапханадан алу"], "Borrow": ["Kitob olish", "Взять книгу", "Кітап алу"], "Open PDF": ["PDF faylni ochish", "Открыть PDF", "PDF файлын ашу"], "Download book": ["Kitobni yuklab olish", "Скачать книгу", "Кітапты жүктеп алу"], "Save to reading list": ["O‘qish ro‘yxatiga saqlash", "Добавить в список чтения", "Оқу тізіміне сақтау"], "Remove from reading list": ["O‘qish ro‘yxatidan o‘chirish", "Убрать из списка чтения", "Оқу тізімінен алып тастау"], "About this book": ["Kitob haqida", "О книге", "Кітап туралы"], "You may also enjoy": ["Sizga yoqishi mumkin", "Вам также может понравиться", "Сізге ұнауы мүмкін"], "Fiction": ["Badiiy adabiyot", "Художественная литература", "Көркем әдебиет"], "Science": ["Fan", "Наука", "Ғылым"], "History": ["Tarix", "История", "Тарих"], "Biography": ["Biografiya", "Биография", "Өмірбаян"], "Psychology": ["Psixologiya", "Психология", "Психология"], "Self-Help": ["Shaxsiy rivojlanish", "Саморазвитие", "Өзін-өзі дамыту"], "Philosophy": ["Falsafa", "Философия", "Философия"], "Setup needed": ["Sozlash kerak", "Требуется настройка", "Баптау қажет"], "Paste your Firebase config into index.html first.": ["Avval Firebase sozlamalarini index.html fayliga joylang.", "Сначала вставьте настройки Firebase в index.html.", "Алдымен Firebase баптауларын index.html файлына қойыңыз."], "Admin sign in": ["Administrator kirishi", "Вход для администратора", "Әкімші кіруі"], "Sign in with Google": ["Google orqali kirish", "Войти через Google", "Google арқылы кіру"], "Sign out": ["Chiqish", "Выйти", "Шығу"], "Manage books": ["Kitoblarni boshqarish", "Управление книгами", "Кітаптарды басқару"], "Title": ["Kitob nomi", "Название", "Атауы"], "Genre": ["Janr", "Жанр", "Жанры"], "Reading time, e.g. 4 hours": ["O‘qish vaqti, masalan: 4 soat", "Время чтения, например: 4 часа", "Оқу уақыты, мысалы: 4 сағат"], "Description": ["Tavsif", "Описание", "Сипаттама"], "Read online link (https://…)": ["Onlayn o‘qish havolasi (https://…)", "Ссылка для чтения онлайн (https://…)", "Онлайн оқу сілтемесі (https://…)"], "Book file (PDF or EPUB, up to 7 MB)": ["Kitob fayli (PDF yoki EPUB, 7 MB gacha)", "Файл книги (PDF или EPUB, до 7 МБ)", "Кітап файлы (PDF немесе EPUB, 7 МБ дейін)"], "Cover image": ["Muqova rasmi", "Изображение обложки", "Мұқаба суреті"], "Add book": ["Kitob qo‘shish", "Добавить книгу", "Кітап қосу"], "Save changes": ["O‘zgarishlarni saqlash", "Сохранить изменения", "Өзгерістерді сақтау"], "Clear form": ["Shaklni tozalash", "Очистить форму", "Пішінді тазалау"], "Saving…": ["Saqlanmoqda…", "Сохранение…", "Сақталуда…"], "No books yet. Add your first one above.": ["Hozircha kitoblar yo‘q. Birinchi kitobni yuqorida qo‘shing.", "Книг пока нет. Добавьте первую книгу выше.", "Әзірге кітап жоқ. Алғашқы кітапты жоғарыдан қосыңыз."], "Edit": ["Tahrirlash", "Изменить", "Өңдеу"], "Delete": ["O‘chirish", "Удалить", "Жою"], "Delete this book?": ["Bu kitob o‘chirilsinmi?", "Удалить эту книгу?", "Бұл кітап жойылсын ба?"], "Book saved": ["Kitob saqlandi", "Книга сохранена", "Кітап сақталды"], "Could not save": ["Saqlab bo‘lmadi", "Не удалось сохранить", "Сақтау мүмкін болмады"], "Could not delete": ["O‘chirib bo‘lmadi", "Не удалось удалить", "Жою мүмкін болмады"], "Sign-in failed": ["Kirib bo‘lmadi", "Не удалось войти", "Кіру мүмкін болмады"], "This file is over 7 MB. Compress it, or paste a link in the Read online field instead.": ["Fayl 7 MB dan katta. Uni siqing yoki onlayn o‘qish maydoniga havola joylang.", "Файл больше 7 МБ. Сожмите его или вставьте ссылку в поле для чтения онлайн.", "Файл 7 МБ-тан үлкен. Оны сығыңыз немесе онлайн оқу өрісіне сілтеме қойыңыз."], "No answer from the database. Check your internet and the databaseURL line in index.html.": ["Ma’lumotlar bazasidan javob yo‘q. Internetni va index.html faylidagi databaseURL qatorini tekshiring.", "База данных не отвечает. Проверьте интернет и строку databaseURL в index.html.", "Дерекқордан жауап жоқ. Интернетті және index.html файлындағы databaseURL жолын тексеріңіз."], "This account is not allowed.": ["Bu hisobga ruxsat berilmagan.", "Этому аккаунту доступ запрещён.", "Бұл аккаунтқа рұқсат жоқ."], "The file couldn’t be opened. Please try again.": ["Faylni ochib bo‘lmadi. Qayta urinib ko‘ring.", "Не удалось открыть файл. Попробуйте ещё раз.", "Файлды ашу мүмкін болмады. Қайталап көріңіз."], "Books couldn’t load. Please check the database rules.": ["Kitoblar yuklanmadi. Ma’lumotlar bazasi qoidalarini tekshiring.", "Книги не загрузились. Проверьте правила базы данных.", "Кітаптар жүктелмеді. Дерекқор ережелерін тексеріңіз."]};
+const LANGS = { uz: ["O‘zbekcha", 0], ru: ["Русский", 1], en: ["English", -1], kk: ["Қазақша", 2] };
+let lang = "uz";
+try { if (LANGS[localStorage.getItem("lang")]) lang = localStorage.getItem("lang") } catch {}
+const tr = k => DICT[k]?.[LANGS[lang][1]] ?? k;
+const T = k => `<span data-t="${k}">${tr(k)}</span>`;
+function translate() {
+  document.documentElement.lang = lang;
+  document.title = tr("The Reading Room");
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = tr(e.dataset.t));
+  document.querySelectorAll("[data-p]").forEach(e => { e.placeholder = tr(e.dataset.p); e.setAttribute("aria-label", tr(e.dataset.p)) });
+  document.querySelector("#langBtn").innerHTML = `<i class="flag ${lang}"></i> ${lang === "kk" ? "KZ" : lang.toUpperCase()}`;
+}
 const ADMIN = "myschool33.project@gmail.com";
 const GENRES = ["Fiction","Science","History","Biography","Psychology","Self-Help","Philosophy"];
 const ready = !firebaseConfig.apiKey.startsWith("PASTE");
@@ -93,9 +119,9 @@ const saved = () => { try { return JSON.parse(localStorage.getItem("saved")) || 
 
 const cover = b => b.cover ? `<img class="cover" src="${esc(b.cover)}" alt="${esc(b.title)}">` : `<div class="cover">${esc(b.title)}</div>`;
 const card = b => `<div class="book"><a href="#book/${b.id}">${cover(b)}<h3>${esc(b.title)}</h3></a><small>${esc(b.author)}</small>
-${safe(b.readUrl) ? `<a href="${safe(b.readUrl)}" target="_blank" rel="noopener">Read now →</a><br>` : ""}<a href="#book/${b.id}">View details →</a></div>`;
-const grid = (list, msg) => list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty">${loadError || msg}</div>`;
-const pills = on => `<div class="pills">${GENRES.map(g => `<a class="pill ${g === on ? "on" : ""}" href="#explore/${g}">${g}</a>`).join("")}</div>`;
+${safe(b.readUrl) ? `<a href="${safe(b.readUrl)}" target="_blank" rel="noopener">${T("Read now")} →</a><br>` : ""}<a href="#book/${b.id}">${T("View details")} →</a></div>`;
+const grid = (list, msg) => list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty">${T(loadError || msg)}</div>`;
+const pills = on => `<div class="pills">${GENRES.map(g => `<a class="pill ${g === on ? "on" : ""}" href="#explore/${g}">${T(g)}</a>`).join("")}</div>`;
 const page = (title, body) => `<section class="wrap"><h2>${title}</h2>${body}</section>`;
 
 function results(genre) {
@@ -103,34 +129,35 @@ function results(genre) {
   return grid(books.filter(b => (!genre || b.genre === genre) && `${b.title} ${b.author} ${b.genre} ${b.about}`.toLowerCase().includes(q)), "No books found yet.");
 }
 
-function render() {
+function render() { draw(); translate() }
+function draw() {
   const [view, arg] = location.hash.slice(1).split("/");
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.hash === "#" + (view || "home")));
   const app = $("#app");
   if (view === "admin") return renderAdmin();
   if (view === "explore") {
     const g = GENRES.includes(decodeURIComponent(arg || "")) ? decodeURIComponent(arg) : "";
-    app.innerHTML = page("Explore books", `<input id="q" aria-label="Search" placeholder="Search by title, author, or topic" value="${esc(query)}"><p></p>${pills(g)}<p><br></p><div id="res">${results(g)}</div>`);
+    app.innerHTML = page(T("Explore books"), `<input id="q" data-p="Search by title, author, or topic" value="${esc(query)}"><p></p>${pills(g)}<p><br></p><div id="res">${results(g)}</div>`);
     $("#q").oninput = e => { query = e.target.value; $("#res").innerHTML = results(g) };
   } else if (view === "collections") {
-    app.innerHTML = GENRES.filter(g => books.some(b => b.genre === g)).map(g => page(g, grid(books.filter(b => b.genre === g)))).join("") || page("Collections", grid([], "Collections appear once books are added."));
+    app.innerHTML = GENRES.filter(g => books.some(b => b.genre === g)).map(g => page(T(g), grid(books.filter(b => b.genre === g)))).join("") || page(T("Collections"), grid([], "Collections appear once books are added."));
   } else if (view === "about") {
-    app.innerHTML = page("About", "<p>The Reading Room is our library’s online shelf. Discover books, read them online and keep your own reading list.</p>");
+    app.innerHTML = page(T("About"), `<p>${T("The Reading Room is our library’s online shelf. Discover books, read them online and keep your own reading list.")}</p>`);
   } else if (view === "mine") {
-    app.innerHTML = page("My reading", grid(books.filter(b => saved().includes(b.id)), "Save a book and it will appear here."));
+    app.innerHTML = page(T("My reading"), grid(books.filter(b => saved().includes(b.id)), "Save a book and it will appear here."));
   } else if (view === "book") {
     const b = books.find(x => x.id === arg);
-    if (!b) { app.innerHTML = page("Book", grid([], "This book isn’t available.")); return }
+    if (!b) { app.innerHTML = page(T("Book"), grid([], "This book isn’t available.")); return }
     const more = books.filter(x => x.genre === b.genre && x.id !== b.id).slice(0, 5);
-    app.innerHTML = `<section class="wrap"><p><a href="#home">Home</a> › <a href="#explore">Explore books</a> › ${esc(b.title)}</p><br>
-<div class="detail">${cover(b)}<div><h1>${esc(b.title)}</h1><p>by ${esc(b.author)}</p><br><span class="pill">${esc(b.genre)}</span>
-<div class="meta">Language: ${esc(b.language || "—")}<br>Publication year: ${esc(b.year || "—")}<br>Reading time: ${esc(b.time || "—")}</div>
-<p>${b.available ? "✅ Available in the library" : "Not on the shelf right now"}</p><div class="actions">
-${safe(b.readUrl) ? `<a class="btn" href="${safe(b.readUrl)}" target="_blank" rel="noopener">Read online</a>` : ""}
-${b.available ? `<a class="btn alt" href="mailto:${ADMIN}?subject=${encodeURIComponent("Borrow: " + b.title)}">Borrow from library</a>` : ""}
-${b.fileName ? `<button class="btn" id="open">${/\.pdf$/i.test(b.fileName) ? "Open PDF" : "Download book"}</button>` : ""}
-<button class="btn alt" id="save">${saved().includes(b.id) ? "Remove from reading list" : "Save to reading list"}</button></div></div></div></section>
-${b.about ? page("About this book", `<p style="white-space:pre-line">${esc(b.about)}</p>`) : ""}${more.length ? page("You may also enjoy", grid(more)) : ""}`;
+    app.innerHTML = `<section class="wrap"><p><a href="#home">${T("Home")}</a> › <a href="#explore">${T("Explore books")}</a> › ${esc(b.title)}</p><br>
+<div class="detail">${cover(b)}<div><h1>${esc(b.title)}</h1><p>${T("Author")}: ${esc(b.author)}</p><br><span class="pill">${T(esc(b.genre))}</span>
+<div class="meta">${T("Language")}: ${esc(b.language || "—")}<br>${T("Publication year")}: ${esc(b.year || "—")}<br>${T("Reading time")}: ${esc(b.time || "—")}</div>
+<p>${b.available ? "✅ " + T("Available in the library") : T("Not on the shelf right now")}</p><div class="actions">
+${safe(b.readUrl) ? `<a class="btn" href="${safe(b.readUrl)}" target="_blank" rel="noopener">${T("Read online")}</a>` : ""}
+${b.available ? `<a class="btn alt" href="mailto:${ADMIN}?subject=${encodeURIComponent(tr("Borrow") + ": " + b.title)}">${T("Borrow from library")}</a>` : ""}
+${b.fileName ? `<button class="btn" id="open">${/\.pdf$/i.test(b.fileName) ? T("Open PDF") : T("Download book")}</button>` : ""}
+<button class="btn alt" id="save">${T(saved().includes(b.id) ? "Remove from reading list" : "Save to reading list")}</button></div></div></div></section>
+${b.about ? page(T("About this book"), `<p style="white-space:pre-line">${esc(b.about)}</p>`) : ""}${more.length ? page(T("You may also enjoy"), grid(more)) : ""}`;
     if (b.fileName) $("#open").onclick = () => openFile(b);
     $("#save").onclick = () => {
       const s = saved();
@@ -138,11 +165,11 @@ ${b.about ? page("About this book", `<p style="white-space:pre-line">${esc(b.abo
       render();
     };
   } else {
-    app.innerHTML = `<div class="hero"><div class="wrap"><h1>A world of stories, waiting for you.</h1><p>Discover, read and be inspired by our library’s collection.</p>
-<form class="search" id="find"><input id="hq" aria-label="Search" placeholder="Search by title, author, or topic"><button class="btn">Explore library →</button></form></div>
+    app.innerHTML = `<div class="hero"><div class="wrap"><h1>${T("A world of stories, waiting for you.")}</h1><p>${T("Discover, read and be inspired by our library’s collection.")}</p>
+<form class="search" id="find"><input id="hq" data-p="Search by title, author, or topic"><button class="btn">${T("Explore library")} →</button></form></div>
 <div class="shelf">${[120,150,100,135,160,110].map(h => `<i style="height:${h}px"></i>`).join("")}</div></div>
-<section class="wrap"><div class="row"><h2>Featured this week</h2><a href="#explore">View all →</a></div>${grid(books.filter(b => b.featured), "New picks are coming soon.")}</section>
-${page("Browse by genre", pills())}`;
+<section class="wrap"><div class="row"><h2>${T("Featured this week")}</h2><a href="#explore">${T("View all")} →</a></div>${grid(books.filter(b => b.featured), "New picks are coming soon.")}</section>
+${page(T("Browse by genre"), pills())}`;
     $("#find").onsubmit = e => { e.preventDefault(); query = $("#hq").value; location.hash = "explore" };
   }
 }
@@ -155,30 +182,32 @@ async function openFile(b) {
     const url = URL.createObjectURL(new Blob([bytes], { type: pdf ? "application/pdf" : "application/octet-stream" }));
     if (tab) tab.location = url;
     else Object.assign(document.createElement("a"), { href: url, download: b.fileName }).click();
-  } catch { tab?.close(); alert("The file couldn’t be opened. Please try again.") }
+  } catch { tab?.close(); alert(tr("The file couldn’t be opened. Please try again.")) }
 }
 
 /* ---------- Admin (open with yoursite.com/#admin) ---------- */
 let editing = null, coverData = "";
 function renderAdmin() {
   const app = $("#app");
-  if (!ready) { app.innerHTML = page("Setup needed", "<p>Paste your Firebase config into index.html first.</p>"); return }
+  if (!ready) { app.innerHTML = page(T("Setup needed"), T("Paste your Firebase config into index.html first.")); translate(); return }
   if (!isAdmin()) {
-    app.innerHTML = page("Admin sign in", `<button class="btn" id="in">Sign in with Google</button>`);
-    $("#in").onclick = () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => alert(e.message));
+    app.innerHTML = page(T("Admin sign in"), `<button class="btn" id="in">${T("Sign in with Google")}</button>`);
+    translate();
+    $("#in").onclick = () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => alert(tr("Sign-in failed") + ": " + e.message));
     return;
   }
-  const field = (n, label, extra = "") => `<input name="${n}" aria-label="${label}" placeholder="${label}" ${extra}>`;
-  app.innerHTML = page("Manage books", `<form class="form" id="f">${field("title","Title","required")}${field("author","Author","required")}
-<select name="genre" aria-label="Genre">${GENRES.map(g => `<option>${g}</option>`).join("")}</select>
+  const field = (n, label, extra = "") => `<input name="${n}" data-p="${label}" ${extra}>`;
+  app.innerHTML = page(T("Manage books"), `<form class="form" id="f">${field("title","Title","required")}${field("author","Author","required")}
+<select name="genre">${GENRES.map(g => `<option value="${g}" data-t="${g}"></option>`).join("")}</select>
 ${field("language","Language")}${field("year","Publication year")}${field("time","Reading time, e.g. 4 hours")}
-<textarea name="about" rows="4" aria-label="Description" placeholder="Description"></textarea>
+<textarea name="about" rows="4" data-p="Description"></textarea>
 ${field("readUrl","Read online link (https://…)",'type="url"')}
-<label>Book file (PDF or EPUB, up to 7 MB) <input type="file" id="doc" accept=".pdf,.epub"></label>
-<label>Cover image <input type="file" id="img" accept="image/*"></label>
-<label><input type="checkbox" name="featured"> Featured this week</label>
-<label><input type="checkbox" name="available" checked> Available in the library</label>
-<button class="btn" id="go">Add book</button><button type="button" class="btn alt" id="clear">Clear form</button><button type="button" class="btn alt" id="out">Sign out</button></form><br><div id="list"></div>`);
+<label>${T("Book file (PDF or EPUB, up to 7 MB)")} <input type="file" id="doc" accept=".pdf,.epub"></label>
+<label>${T("Cover image")} <input type="file" id="img" accept="image/*"></label>
+<label><input type="checkbox" name="featured"> ${T("Featured this week")}</label>
+<label><input type="checkbox" name="available" checked> ${T("Available in the library")}</label>
+<button class="btn" id="go" data-t="Add book"></button><button type="button" class="btn alt" id="clear" data-t="Clear form"></button><button type="button" class="btn alt" id="out" data-t="Sign out"></button></form><br><div id="list"></div>`);
+  translate();
   editing = null; coverData = "";
   const f = $("#f");
   $("#out").onclick = () => auth.signOut();
@@ -201,9 +230,9 @@ ${field("readUrl","Read online link (https://…)",'type="url"')}
     const d = Object.fromEntries(new FormData(f));
     d.featured = f.featured.checked; d.available = f.available.checked; d.cover = coverData;
     const file = $("#doc").files[0];
-    if (file && file.size > 7 * 1024 * 1024) return alert("This file is over 7 MB. Compress it, or paste a link in the Read online field instead.");
-    const go = $("#go"), label = go.textContent;
-    go.disabled = true; go.textContent = "Saving…";
+    if (file && file.size > 7 * 1024 * 1024) return alert(tr("This file is over 7 MB. Compress it, or paste a link in the Read online field instead."));
+    const go = $("#go"), label = go.dataset.t;
+    go.disabled = true; go.dataset.t = "Saving…"; translate();
     try {
       const id = editing || db.ref("books").push().key;
       d.fileName = file ? file.name : books.find(x => x.id === id)?.fileName || "";
@@ -213,35 +242,41 @@ ${field("readUrl","Read online link (https://…)",'type="url"')}
         fr.onload = () => ok(fr.result); fr.onerror = () => no(fr.error);
         fr.readAsDataURL(file);
       });
-      const timeout = new Promise((_, no) => setTimeout(() => no(new Error("No answer from the database. Check your internet and the databaseURL line in index.html.")), 90000));
+      const timeout = new Promise((_, no) => setTimeout(() => no(new Error(tr("No answer from the database. Check your internet and the databaseURL line in index.html."))), 90000));
       await Promise.race([db.ref().update(changes), timeout]);
-      alert("Book saved"); renderAdmin();
-    } catch (err) { alert("Could not save: " + err.message); go.disabled = false; go.textContent = label }
+      alert(tr("Book saved")); renderAdmin();
+    } catch (err) { alert(tr("Could not save") + ": " + err.message); go.disabled = false; go.dataset.t = label; translate() }
   };
   adminList();
 }
 function adminList() {
   const el = $("#list"); if (!el) return;
-  el.innerHTML = books.map(b => `<div class="item"><span>${esc(b.title)}</span><button class="btn alt" data-edit="${b.id}">Edit</button><button class="btn alt" data-del="${b.id}">Delete</button></div>`).join("") || "<p>No books yet. Add your first one above.</p>";
+  el.innerHTML = books.map(b => `<div class="item"><span>${esc(b.title)}</span><button class="btn alt" data-edit="${b.id}">${T("Edit")}</button><button class="btn alt" data-del="${b.id}">${T("Delete")}</button></div>`).join("") || T("No books yet. Add your first one above.");
   el.onclick = e => {
-    const { edit, del } = e.target.dataset, f = $("#f");
-    if (del && confirm("Delete this book?")) db.ref().update({ ["books/" + del]: null, ["files/" + del]: null }).catch(x => alert(x.message));
+    const { edit, del } = e.target.closest("button")?.dataset || {}, f = $("#f");
+    if (del && confirm(tr("Delete this book?"))) db.ref().update({ ["books/" + del]: null, ["files/" + del]: null }).catch(x => alert(tr("Could not delete") + ": " + x.message));
     const b = books.find(x => x.id === edit);
     if (!b) return;
     editing = b.id; coverData = b.cover || "";
     ["title","author","genre","language","year","time","about","readUrl"].forEach(k => f.elements[k].value = b[k] || "");
     f.featured.checked = b.featured; f.available.checked = b.available;
-    $("#go").textContent = "Save changes"; f.scrollIntoView();
+    $("#go").dataset.t = "Save changes"; translate(); f.scrollIntoView();
   };
 }
 
 const onAdmin = () => location.hash === "#admin";
+$("#langs").onclick = e => {
+  const l = e.target.closest("button")?.dataset.l; if (!l) return;
+  lang = l; $("#langs").open = false;
+  try { localStorage.setItem("lang", l) } catch {}
+  onAdmin() && $("#f") ? translate() : render();
+};
 window.onhashchange = () => { render(); scrollTo(0, 0) };
 if (ready) {
   firebase.initializeApp(firebaseConfig);
   auth = firebase.auth(); db = firebase.database();
   auth.onAuthStateChanged(u => {
-    if (u && u.email !== ADMIN) { alert("This account is not allowed."); auth.signOut(); return }
+    if (u && u.email !== ADMIN) { alert(tr("This account is not allowed.")); auth.signOut(); return }
     user = u; if (onAdmin()) render();
   });
   db.ref("books").on("value", s => {
